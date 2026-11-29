@@ -9,6 +9,7 @@ import { debounce } from '../../utils/helpers'
 const NAV_LINKS = [
   { label: 'New Arrivals', path: '/shop?filter=new' },
   { label: 'Collections', path: '/shop', sub: [
+    { label: 'Zipup Hoodie', path: '/shop?search=zipup' },
     { label: 'Tops & Shirts', path: '/shop?category=tops' },
     { label: 'Outerwear', path: '/shop?category=outerwear' },
     { label: 'Bottoms', path: '/shop?category=bottoms' },
