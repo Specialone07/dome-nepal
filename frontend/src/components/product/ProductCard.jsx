@@ -1,4 +1,5 @@
 import { enhance } from '../../utils/cloudinary'
+import { useWorkingImages, markBad } from '../../utils/imageHealth'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -17,8 +18,11 @@ export default function ProductCard({ product, index = 0 }) {
   const { isAuthenticated } = useAuthStore()
 
   const isWishlisted = has(product._id)
-  const hasMultipleImages = product.images?.length > 1
-  const mainImage = enhance(product.images?.[activeImg]?.url || product.images?.[0]?.url, { w: 700, h: 933 })
+  const photos = useWorkingImages(product.images)
+  const everyPhotoBroken = (product.images?.length || 0) > 0 && photos.length === 0
+  const shown = photos[Math.min(activeImg, photos.length - 1)] || photos[0]
+  const hasMultipleImages = photos.length > 1
+  const mainImage = enhance(shown?.url, { w: 700, h: 933 })
   const defaultVariant = product.variants?.find(variant => variant.stock > 0)
 
   const handleAddToCart = (e) => {
@@ -40,6 +44,9 @@ export default function ProductCard({ product, index = 0 }) {
       { icon: isWishlisted ? '💔' : '❤️' })
   }
 
+  // a product whose photos are all missing is not shown in the store
+  if (everyPhotoBroken) return null
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -60,6 +67,7 @@ export default function ProductCard({ product, index = 0 }) {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="w-full h-full object-cover"
             loading="lazy"
+            onError={() => markBad(shown?.url)}
           />
 
           {/* Hover image */}
@@ -70,8 +78,9 @@ export default function ProductCard({ product, index = 0 }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4 }}
-                src={enhance(product.images[1].url, { w: 700, h: 933 })}
+                src={enhance(photos[1].url, { w: 700, h: 933 })}
                 alt={product.name}
+                onError={() => markBad(photos[1].url)}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             )}
@@ -145,7 +154,7 @@ export default function ProductCard({ product, index = 0 }) {
           {/* Image dots */}
           {hasMultipleImages && (
             <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-1 z-10">
-              {product.images.slice(0, 4).map((_, i) => (
+              {photos.slice(0, 4).map((_, i) => (
                 <button
                   key={i}
                   onMouseEnter={() => setActiveImg(i)}

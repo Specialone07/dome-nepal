@@ -1,3 +1,4 @@
+import { onImgError } from '../utils/imageHealth'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -162,7 +163,7 @@ export default function AccountPage() {
                         </div>
                         <div className="flex gap-2 overflow-x-auto no-scrollbar">
                           {order.items.slice(0, 4).map((item, j) => (
-                            <img key={j} src={item.image} alt={item.name}
+                            <img key={j} src={item.image} alt={item.name} onError={onImgError}
                               className="w-14 h-16 object-cover bg-cream-100 flex-shrink-0" />
                           ))}
                           {order.items.length > 4 && (

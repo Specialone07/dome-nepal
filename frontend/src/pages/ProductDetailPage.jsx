@@ -12,6 +12,7 @@ import StarRating from '../components/common/StarRating'
 import ScrollReveal, { ScrollRevealGroup, ScrollRevealItem } from '../components/common/ScrollReveal'
 import PageTransition from '../components/common/PageTransition'
 import { enhance } from '../utils/cloudinary'
+import { useWorkingImages, markBad, PLACEHOLDER } from '../utils/imageHealth'
 import SizeGuideModal from '../components/product/SizeGuideModal'
 import { resolveColor } from '../utils/colors'
 import toast from 'react-hot-toast'
@@ -95,7 +96,8 @@ export default function ProductDetailPage() {
     queryFn: () => productAPI.getOne(slug).then(r => r.data.data.product),
   })
 
-  const product = productData
+  const workingPhotos = useWorkingImages(productData?.images)
+  const product = productData ? { ...productData, images: workingPhotos } : productData
   const isWishlisted = product ? has(product._id) : false
 
   const { data: reviewsData, isLoading: reviewsLoading, refetch: refetchReviews } = useQuery({
@@ -213,8 +215,9 @@ export default function ProductDetailPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4 }}
-                  src={enhance(product.images[activeImg]?.url, { w: 1200 })}
+                  src={product.images[activeImg] ? enhance(product.images[activeImg].url, { w: 1200 }) : PLACEHOLDER}
                   alt={product.name}
+                  onError={() => markBad(product.images[activeImg]?.url)}
                   className="w-full h-full object-cover"
                 />
               </AnimatePresence>
@@ -249,7 +252,7 @@ export default function ProductDetailPage() {
                       i === activeImg ? 'border-obsidian-900' : 'border-transparent hover:border-stone-300'
                     }`}
                   >
-                    <img src={enhance(img.url, { w: 200, h: 260 })} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
+                    <img src={enhance(img.url, { w: 200, h: 260 })} alt={`${product.name} ${i + 1}`} onError={() => markBad(img.url)} className="w-full h-full object-cover" />
                   </motion.button>
                 ))}
               </div>

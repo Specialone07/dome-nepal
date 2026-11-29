@@ -1,3 +1,4 @@
+import { onImgError } from '../utils/imageHealth'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -151,7 +152,7 @@ export default function OrderDetailPage() {
                   transition={{ delay: i * 0.07 }}
                   className="flex gap-4 border border-stone-100 p-4"
                 >
-                  <img src={item.image} alt={item.name} className="w-20 h-24 object-cover bg-cream-100 flex-shrink-0" />
+                  <img src={item.image} alt={item.name} onError={onImgError} className="w-20 h-24 object-cover bg-cream-100 flex-shrink-0" />
                   <div className="flex-1">
                     <h4 className="font-body text-sm font-medium text-obsidian-900 mb-1">{item.name}</h4>
                     <p className="text-xs text-stone-400 font-mono mb-3">{item.size} · {item.color}</p>
