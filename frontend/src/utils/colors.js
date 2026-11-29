@@ -8,7 +8,7 @@ const COLOR_MAP = {
   brown: '#795548', chocolate: '#4e342e', coffee: '#6f4e37', camel: '#b98a52',
   maroon: '#7b1e2b', burgundy: '#6d1a2e', wine: '#722f37', red: '#c0392b', rust: '#b7410e',
   orange: '#e67e22', mustard: '#d4a017', yellow: '#f1c40f', gold: '#c9a84c',
-  olive: '#6b7a3a', green: '#27ae60', forest: '#2d5a3d', mint: '#98d8b8', sage: '#a3b18a', teal: '#14808a',
+  olive: '#6b7a3a', green: '#27ae60', forest: '#2d5a3d', 'bottle green': '#0b4d32', bottle: '#0b4d32', mint: '#98d8b8', sage: '#a3b18a', teal: '#14808a',
   sky: '#87ceeb', blue: '#2980b9', royal: '#2a52be', navy: '#1b2a4a', denim: '#3b5b82',
   lavender: '#b9a6d9', purple: '#8e44ad', violet: '#7d3c98', pink: '#e75a9a', peach: '#f6b79a', coral: '#f08a6b',
   grey: '#7f8c8d', gray: '#7f8c8d', charcoal: '#36454f', silver: '#c0c0c0', steel: '#71797e',
