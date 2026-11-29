@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Search, ShoppingBag, Heart, User, Menu, X, ChevronDown } from 'lucide-react'
 import { useAuthStore, useCartStore, useUIStore } from '../../stores'
 import { productAPI } from '../../services/api'
+import { PLACEHOLDER, onImgError } from '../../utils/imageHealth'
 import { debounce } from '../../utils/helpers'
 
 const NAV_LINKS = [
@@ -292,7 +293,8 @@ export default function Navbar() {
                               className="flex items-center gap-3 p-2 hover:bg-cream-100 transition-colors group"
                             >
                               <img
-                                src={product.images?.[0]?.url || '/placeholder.jpg'}
+                                src={product.images?.[0]?.url || PLACEHOLDER}
+                                onError={onImgError}
                                 alt={product.name}
                                 className="w-12 h-12 object-cover flex-shrink-0"
                               />

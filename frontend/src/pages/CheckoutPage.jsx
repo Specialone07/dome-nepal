@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import { useCartStore, useAuthStore } from '../stores'
 import { orderAPI } from '../services/api'
 import { formatPrice } from '../utils/helpers'
+import { onImgError } from '../utils/imageHealth'
 import { NEPAL_SHIPPING } from '../data/nepalShipping'
 import { SITE } from '../data/site'
 import PageTransition from '../components/common/PageTransition'
@@ -341,7 +342,7 @@ export default function CheckoutPage() {
                 {items.map(item => (
                   <div key={item.key} className="flex gap-3">
                     <div className="relative w-16 h-20 bg-cream-100 shrink-0">
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      <img src={item.image} alt={item.name} onError={onImgError} className="w-full h-full object-cover" />
                       <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-obsidian-900 text-cream-50 rounded-full text-[10px] flex items-center justify-center">{item.quantity}</span>
                     </div>
                     <div className="flex-1 min-w-0">

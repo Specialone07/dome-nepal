@@ -3,6 +3,7 @@ import { X, Plus, Minus, ShoppingBag, Trash2, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '../../stores'
 import { formatPrice } from '../../utils/helpers'
+import { PLACEHOLDER, onImgError } from '../../utils/imageHealth'
 import { NEPAL_SHIPPING } from '../../data/nepalShipping'
 
 export default function CartDrawer() {
@@ -86,7 +87,8 @@ export default function CartDrawer() {
                           className="w-20 h-24 flex-shrink-0 overflow-hidden bg-cream-100"
                         >
                           <img
-                            src={item.image || '/placeholder.jpg'}
+                            src={item.image || PLACEHOLDER}
+                            onError={onImgError}
                             alt={item.name}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"
