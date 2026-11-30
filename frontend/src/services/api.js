@@ -175,6 +175,7 @@ export const userAPI = {
 }
 
 export const adminAPI = {
+  health: () => api.get('/health'),
   getStats: () => api.get('/admin/stats')
 }
 

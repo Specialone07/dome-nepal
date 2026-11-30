@@ -1712,8 +1712,9 @@ export default function AdminProducts() {
   const [bulkModal, setBulkModal] = useState(false)
   const qc = useQueryClient()
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['admin-products', page, search, stockFilter],
+    retry: 1,
     queryFn: () =>
       productAPI.getAdminAll({ page, limit: 15, search: search || undefined, stock: stockFilter || undefined })
         .then(r => r.data.data),
@@ -1742,7 +1743,7 @@ export default function AdminProducts() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-light">Products</h1>
-          <p className="text-xs text-stone-400 font-mono">{data?.pagination?.total || 0} total</p>
+          <p className="text-xs text-stone-400 font-mono">{isError ? '—' : (data?.pagination?.total || 0)} total</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -1784,6 +1785,17 @@ export default function AdminProducts() {
                 ? Array(8).fill(0).map((_, i) => (
                     <tr key={i}><td colSpan={7} className="px-4 py-3"><div className="skeleton h-8 rounded" /></td></tr>
                   ))
+                : isError
+                ? <tr><td colSpan={7} className="px-6 py-14 text-center">
+                    <p className="text-sm text-red-600 font-medium">Couldn't load the product list</p>
+                    <p className="text-xs text-stone-500 mt-2 max-w-md mx-auto">
+                      {error?.response?.status === 404
+                        ? 'The store server does not have this feature, which means it is out of date. Redeploy the backend on Render (Manual Deploy → Deploy latest commit).'
+                        : error?.response?.status === 401 ? 'Your session has expired. Sign out and sign in again.'
+                        : (error?.response?.data?.message || 'The store server did not respond. It may be waking up (free servers sleep) — try again in a minute.')}
+                    </p>
+                    <button onClick={() => refetch()} disabled={isFetching} className="btn-outline text-xs mt-5 disabled:opacity-50">{isFetching ? 'Trying…' : 'Try again'}</button>
+                  </td></tr>
                 : (data?.products || []).map((p, i) => (
                     <motion.tr key={p._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.03 }}
                       className="hover:bg-cream-50 transition-colors group">

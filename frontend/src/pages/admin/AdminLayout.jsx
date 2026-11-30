@@ -18,12 +18,17 @@ import {
   ExternalLink,
   ChevronLeft,
   LogOut,
-  Menu
+  Menu,
+  AlertTriangle
 } from 'lucide-react'
 
 import { useAuthStore } from '../../stores'
-import { authAPI } from '../../services/api'
+import { useQuery } from '@tanstack/react-query'
+import { authAPI, adminAPI } from '../../services/api'
 import toast from 'react-hot-toast'
+
+// The deployed store server must report at least this API version (see backend/server.js).
+const REQUIRED_API_VERSION = 3
 
 // NAV ITEMS
 const NAV = [
@@ -43,6 +48,14 @@ export default function AdminLayout() {
 
   const location = useLocation()
   const navigate = useNavigate()
+
+  const { data: health } = useQuery({
+    queryKey: ['api-health'],
+    queryFn: () => adminAPI.health().then(r => r.data),
+    retry: 1,
+    staleTime: 60_000,
+  })
+  const serverOutdated = !!health && (health.apiVersion || 0) < REQUIRED_API_VERSION
 
   // ================================
   // FIX: wait for auth hydration
@@ -201,6 +214,19 @@ export default function AdminLayout() {
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">
+          {serverOutdated && (
+            <div className="mb-6 flex gap-3 border border-red-200 bg-red-50 text-red-900 px-4 py-3">
+              <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-medium">Your store server is out of date</p>
+                <p className="text-xs mt-1 text-red-800">
+                  Product lists, editing, coupons and checkout prices need the latest server code, and editing a product can delete its photos
+                  on the old one. Redeploy it: <strong>Render → your backend service → Manual Deploy → Deploy latest commit</strong>
+                  (branch <code>main</code>, root directory <code>backend</code>).
+                </p>
+              </div>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

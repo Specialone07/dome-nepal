@@ -98,9 +98,13 @@ app.use('/api/coupons', couponRoutes);
 app.use('/api/upload', protect, adminOnly, uploadRoutes);
 
 // ── HEALTH CHECK ─────────────────────────────
+// Bump API_VERSION whenever the admin/storefront starts relying on new routes; the admin shows a
+// warning when the deployed server reports an older number (or none).
+const API_VERSION = 3;
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
+    apiVersion: API_VERSION,
     timestamp: new Date().toISOString(),
     env: process.env.NODE_ENV
   });
