@@ -972,6 +972,19 @@ function SizeChartBuilder({ sizeChart, setSizeChart, disabled = false }) {
 
               <ChartImageField sizeChart={sizeChart} setSizeChart={setSizeChart} disabled={disabled} />
 
+              <div>
+                <p className="text-[9px] font-mono text-stone-400 uppercase tracking-wider mb-1.5">FIT GUIDE (OPTIONAL)</p>
+                <textarea
+                  value={sizeChart.note || ''}
+                  onChange={e => setSizeChart(sc => ({ ...sc, note: e.target.value }))}
+                  disabled={disabled}
+                  maxLength={600}
+                  rows={3}
+                  placeholder={'Shown under the table, one line each. e.g.\nM: up to 5\'6" and 65 kg\nL: 5\'6" to 5\'10" and 65-80 kg'}
+                  className="w-full border border-stone-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-stone-600 transition-colors"
+                />
+              </div>
+
               {/* Measurement columns */}
               <div>
                 <p className="text-[9px] font-mono text-stone-400 uppercase tracking-wider mb-2">MEASUREMENT COLUMNS</p>

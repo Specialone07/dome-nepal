@@ -7,6 +7,7 @@
  *   node scripts/addZipupHoodie.js --price 3499 --compare 4500 --stock 10
  *   node scripts/addZipupHoodie.js --price 3499 --dry      (show what would happen, change nothing)
  *   node scripts/addZipupHoodie.js --price 3499 --replace  (delete an existing "Zipup Hoodie" first)
+ *   node scripts/addZipupHoodie.js --update-chart          (only refresh the size chart of the existing product)
  *
  * Needs backend/.env (MONGO_URI + CLOUDINARY_*), the same file the server uses.
  * Photos are read from <repo>/product-photos/zipup-hoodie/<colour>/*.jpg
@@ -22,8 +23,9 @@ const args = process.argv.slice(2);
 const arg = (name, fallback) => { const i = args.indexOf(`--${name}`); return i > -1 ? args[i + 1] : fallback; };
 const flag = (name) => args.includes(`--${name}`);
 
+const UPDATE_CHART = flag('update-chart');
 const price = Number(arg('price'));
-if (!price || price <= 0) {
+if (!UPDATE_CHART && (!price || price <= 0)) {
   console.error('Please give the selling price:  node scripts/addZipupHoodie.js --price 3499 [--compare 4500] [--stock 10] [--dry] [--replace]');
   process.exit(1);
 }
@@ -41,6 +43,23 @@ const COLOURS = [
 ];
 const SIZES = ['XL', 'XXL'];
 
+// Size 1 = XL, Size 2 = XXL (measurements in inches)
+const SIZE_CHART = {
+  enabled: true,
+  unit: 'in',
+  preset: 'hoodie',
+  measurements: [
+    { key: 'chest', label: 'Chest' },
+    { key: 'body_length', label: 'Body Length' },
+    { key: 'sleeve_length', label: 'Sleeve Length' },
+  ],
+  rows: [
+    { size: 'XL', values: { chest: '43', body_length: '26', sleeve_length: '24.5' } },
+    { size: 'XXL', values: { chest: '45', body_length: '27', sleeve_length: '25.5' } },
+  ],
+  note: 'XL: recommended below 5\'7" and up to 75 kg\nXXL: recommended 5\'7" to 6\'0" and up to 90+ kg',
+};
+
 const filesFor = (folder) => {
   const dir = path.join(PHOTOS, folder);
   if (!fs.existsSync(dir)) throw new Error(`Missing photo folder: ${dir}`);
@@ -48,6 +67,17 @@ const filesFor = (folder) => {
 };
 
 (async () => {
+  if (UPDATE_CHART) {
+    if (!process.env.MONGO_URI) throw new Error('MONGO_URI is missing in backend/.env');
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000, family: 4 });
+    const Product = require('../models/Product');
+    const p = await Product.findOne({ name: 'Zipup Hoodie', isActive: true });
+    if (!p) throw new Error('No active "Zipup Hoodie" found. Create it first with --price.');
+    p.sizeChart = SIZE_CHART;
+    await p.save();
+    console.log('Size chart updated on "Zipup Hoodie":', SIZE_CHART.rows.map(r => `${r.size} (${Object.values(r.values).join(' / ')})`).join('  '));
+    return;
+  }
   const plan = COLOURS.map(c => ({ ...c, files: filesFor(c.folder) }));
   const total = plan.reduce((n, c) => n + c.files.length, 0);
   console.log(`Zipup Hoodie: ${plan.map(c => `${c.name} (${c.files.length} photos)`).join(', ')}; sizes ${SIZES.join(', ')}; price Rs. ${price}${comparePrice ? ` (was ${comparePrice})` : ''}; ${stock} per size`);
@@ -96,9 +126,10 @@ const filesFor = (folder) => {
     isFeatured: true,
     newArrival: true,
     isActive: true,
+    sizeChart: SIZE_CHART,
   });
   console.log(`\nDone. "${product.name}" is live: /products/${product.slug}`);
-  console.log(`${variants.length} variants, ${images.length} photos. Add a size chart from Admin > Products > Edit if you want one.`);
+  console.log(`${variants.length} variants, ${images.length} photos. Size chart included (XL / XXL).`);
 })()
   .catch(err => { console.error('\nFailed:', err.message); process.exitCode = 1; })
   .finally(() => mongoose.disconnect());
