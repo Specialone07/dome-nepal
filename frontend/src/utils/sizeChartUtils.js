@@ -127,6 +127,7 @@ export function normalizeSizeChartFromAPI(apiData) {
     unit: apiData.unit || 'in',
     preset: apiData.preset || 'custom',
     image: apiData.image?.url ? { url: apiData.image.url, publicId: apiData.image.publicId || '' } : null,
+    note: apiData.note || '',
     measurements: Array.isArray(apiData.measurements) ? apiData.measurements : [],
     rows: Array.isArray(apiData.rows) ? apiData.rows.map(row => ({
       size: row.size,
@@ -146,6 +147,7 @@ export function prepareSizeChartForAPI(sizeChart) {
     enabled: true,
     unit: sizeChart.unit || 'in',
     preset: sizeChart.preset || 'custom',
+    note: String(sizeChart.note || '').trim(),
     measurements: sizeChart.measurements.filter(m => m.label).map(m => ({
       key: m.key || createMeasurementKey(m.label),
       label: m.label.trim()

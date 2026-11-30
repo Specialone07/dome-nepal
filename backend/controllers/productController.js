@@ -461,6 +461,7 @@ const createProduct = asyncHandler(async (req, res) => {
         }
         
         sizeChart.image = sizeChart.enabled ? sanitizeChartImage(sizeChart.image) : undefined;
+        sizeChart.note = sizeChart.enabled ? String(sizeChart.note || '').trim().slice(0, 600) : '';
         data.sizeChart = sizeChart;
       } catch (err) {
         console.log('Size chart parse error:', err.message);
@@ -683,6 +684,7 @@ const updateProduct = asyncHandler(async (req, res) => {
         }
         
         sizeChart.image = sizeChart.enabled ? sanitizeChartImage(sizeChart.image) : undefined;
+        sizeChart.note = sizeChart.enabled ? String(sizeChart.note || '').trim().slice(0, 600) : '';
         const oldChartImage = existingProduct.sizeChart?.image;
         if (oldChartImage?.publicId && oldChartImage.publicId !== sizeChart.image?.publicId) {
           try { await cloudinary.uploader.destroy(oldChartImage.publicId); } catch (err) { console.log('Cloudinary delete failed:', err.message); }

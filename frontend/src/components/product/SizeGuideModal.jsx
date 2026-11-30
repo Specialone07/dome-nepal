@@ -178,6 +178,15 @@ export default function SizeGuideModal({ isOpen, onClose, sizeChart, productName
                   </div>
                 )}
 
+                {sizeChart.note?.trim() && (
+                  <div className="mt-6 p-4 rounded-xl border border-gold-300/60 bg-cream-100">
+                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-gold-600 mb-2">Fit guide</p>
+                    <ul className="space-y-1.5 text-sm text-stone-700">
+                      {sizeChart.note.split('\n').map(l => l.trim()).filter(Boolean).map((line, i) => <li key={i}>{line}</li>)}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="mt-6 p-4 bg-cream-50 rounded-xl border border-cream-100">
                   <p className="text-xs text-stone-500 leading-relaxed">
                     <strong className="text-stone-700">Note:</strong> Measurements are approximate. 
