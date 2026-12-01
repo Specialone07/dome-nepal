@@ -66,7 +66,7 @@ const buildPricing = async (input, couponCode, session, districtName) => {
     const variant = product.variants.find(entry => entry.size.toLowerCase() === item.size.toLowerCase() && entry.color.toLowerCase() === item.color.toLowerCase());
     if (!variant) throw fail(`Variant not found for ${product.name}`);
     if (variant.stock < item.quantity) throw fail(`Only ${variant.stock} ${product.name} item(s) remain in ${variant.color} / ${variant.size}`, 409);
-    return { product: product._id, name: product.name, image: product.images?.[0]?.url || '', price: product.price, size: variant.size, color: variant.color, quantity: item.quantity };
+    return { product: product._id, name: product.name, image: (product.images?.find(img => (img.color || '').toLowerCase() === variant.color.toLowerCase()) || product.images?.[0])?.url || '', price: product.price, size: variant.size, color: variant.color, quantity: item.quantity };
   });
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const coupon = await findCoupon(couponCode, subtotal, session);

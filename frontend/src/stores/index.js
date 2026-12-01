@@ -83,7 +83,8 @@ export const useCartStore = create(
                 product: product._id,
                 name: product.name,
                 slug: product.slug,
-                image: product.images?.[0]?.url || '',
+                // show the photo of the colour the shopper picked (falls back to the cover photo)
+                image: (product.images?.find((img) => (img.color || '').toLowerCase() === String(color).toLowerCase()) || product.images?.[0])?.url || '',
                 price: product.price,
                 size,
                 color,
