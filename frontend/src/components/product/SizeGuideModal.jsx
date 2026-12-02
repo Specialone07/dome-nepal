@@ -118,7 +118,7 @@ export default function SizeGuideModal({ isOpen, onClose, sizeChart, productName
               {/* Content */}
               <div className="flex-1 overflow-y-auto p-6">
                 <div className="mb-4 flex items-center gap-2 flex-wrap">
-                  {sizeChart.unit && (
+                  {sizeChart.unit && hasTable && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-100 rounded-full text-xs font-mono text-stone-600">
                       <span className="w-1.5 h-1.5 rounded-full bg-stone-400" />
                       All measurements in {sizeChart.unit === 'in' ? 'inches' : 'centimetres'}
