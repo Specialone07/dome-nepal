@@ -124,7 +124,8 @@ export default function ProductDetailPage() {
   const hasSizeChart = !!(
     product?.sizeChart?.enabled && (
       (product.sizeChart.measurements?.length > 0 && product.sizeChart.rows?.length > 0) ||
-      product.sizeChart.image?.url
+      product.sizeChart.image?.url ||
+      product.sizeChart.note?.trim()
     )
   )
 

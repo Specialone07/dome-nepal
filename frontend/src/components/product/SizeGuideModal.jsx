@@ -57,7 +57,7 @@ export default function SizeGuideModal({ isOpen, onClose, sizeChart, productName
   }, [isOpen])
 
   const hasTable = !!(sizeChart?.measurements?.length && sizeChart?.rows?.length)
-  if (!sizeChart || !sizeChart.enabled || (!hasTable && !sizeChart.image?.url)) {
+  if (!sizeChart || !sizeChart.enabled || (!hasTable && !sizeChart.image?.url && !sizeChart.note?.trim())) {
     return null
   }
 
@@ -171,7 +171,7 @@ export default function SizeGuideModal({ isOpen, onClose, sizeChart, productName
                       </tbody>
                     </table>
                   </div>
-                ) : sizeChart.image?.url ? null : (
+                ) : (sizeChart.image?.url || sizeChart.note?.trim()) ? null : (
                   <div className="text-center py-12">
                     <Ruler size={48} className="text-stone-200 mx-auto mb-4" />
                     <p className="text-stone-400">No size chart data available</p>
