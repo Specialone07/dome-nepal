@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useAuthStore } from '../stores'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://dome-nepal-1.onrender.com/api',
+  baseURL: import.meta.env.VITE_API_URL || 'https://dome-nepal.onrender.com/api',
   withCredentials: true, // ✅ REQUIRED for cookies
 })
 
