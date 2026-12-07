@@ -22,6 +22,7 @@ if (process.env.TWILIO_SID && process.env.TWILIO_AUTH) {
 
 // ================= SEND EMAIL =================
 const sendEmail = async (order) => {
+  if (!order.shippingAddress.email || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) return
   const itemsHtml = order.items.map(item => `
     <div style="margin-bottom:10px;">
       <strong>${item.name}</strong><br/>
@@ -125,20 +126,73 @@ Thank you ${order.shippingAddress.name} ❤️`
   }
 }
 
+
+// ================= OWNER ALERTS (new order on the website) =================
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const adminUrl = (order) => `${(process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim()}/admin/orders/${order._id}`
+const paymentLine = (order) => order.paymentMethod === 'fonepay_qr'
+  ? `FonePay QR - Rs. ${order.totalPrice} (txn ID ${order.paymentResult?.id || '-'}) - VERIFY in admin before shipping`
+  : `Cash on delivery - collect Rs. ${order.totalPrice}`
+
+const ownerText = (order) => {
+  const a = order.shippingAddress
+  const items = order.items.map(i => `- ${i.name} (${i.size}, ${i.color}) x${i.quantity} = Rs. ${i.price * i.quantity}`).join('\n')
+  return `NEW ORDER #${order.orderNumber}
+
+${items}
+
+Total: Rs. ${order.totalPrice} (delivery Rs. ${order.shippingPrice})
+Payment: ${paymentLine(order)}
+
+Customer: ${a.name}
+Phone: ${a.phone}
+Address: ${a.street}, ${a.city}, ${a.district}
+
+Open: ${adminUrl(order)}`
+}
+
+const sendOwnerEmail = async (order) => {
+  const to = process.env.ADMIN_NOTIFY_EMAIL
+  if (!to || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) return
+  const a = order.shippingAddress
+  const rows = order.items.map(i => `<tr><td style="padding:6px 0">${esc(i.name)}<br/><span style="color:#666">${esc(i.size)} - ${esc(i.color)}</span></td><td style="text-align:right">x${esc(i.quantity)}</td><td style="text-align:right">Rs. ${esc(i.price * i.quantity)}</td></tr>`).join('')
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222">
+    <h2 style="margin:0 0 4px">New order #${esc(order.orderNumber)}</h2>
+    <p style="margin:0 0 16px;color:#666">${esc(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu' }))} (Nepal time)</p>
+    <table style="width:100%;border-collapse:collapse;border-top:1px solid #ddd;border-bottom:1px solid #ddd">${rows}</table>
+    <p><strong>Total: Rs. ${esc(order.totalPrice)}</strong> (delivery Rs. ${esc(order.shippingPrice)})</p>
+    <p><strong>Payment:</strong> ${esc(paymentLine(order))}</p>
+    <p><strong>${esc(a.name)}</strong><br/>Phone: <a href="tel:${esc(a.phone)}">${esc(a.phone)}</a><br/>${esc(a.street)}, ${esc(a.city)}, ${esc(a.district)}</p>
+    <p><a href="${esc(adminUrl(order))}" style="background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Open order in admin</a></p></div>`
+  await transporter.sendMail({
+    from: `"Dome Store" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: `New order #${order.orderNumber} - Rs. ${order.totalPrice}`,
+    text: ownerText(order),
+    html
+  })
+}
+
+// WhatsApp alert to the owner through CallMeBot (free; the owner activates it once, see docs/ORDER-ALERTS.md)
+const sendOwnerWhatsApp = async (order) => {
+  const phone = String(process.env.ADMIN_NOTIFY_WHATSAPP || '').replace(/\D/g, '')
+  const apikey = process.env.CALLMEBOT_APIKEY
+  if (!phone || !apikey) return
+  const international = phone.length === 10 ? `977${phone}` : phone
+  const url = `https://api.callmebot.com/whatsapp.php?phone=${international}&apikey=${encodeURIComponent(apikey)}&text=${encodeURIComponent(ownerText(order))}`
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
+  if (!res.ok) throw new Error(`CallMeBot responded ${res.status}`)
+}
+
 // ================= MAIN FUNCTION =================
 const sendOrderNotifications = async (order) => {
-  try {
-    await Promise.allSettled([
-      sendEmail(order),
-      sendWhatsApp(order)
-    ])
-
-    console.log('✅ Notifications processed')
-  } catch (err) {
-    console.error('❌ Notification error:', err.message)
-  }
+  const jobs = [
+    ['owner email', sendOwnerEmail], ['owner WhatsApp', sendOwnerWhatsApp],
+    ['customer email', sendEmail], ['customer WhatsApp', sendWhatsApp]
+  ]
+  const results = await Promise.allSettled(jobs.map(([, fn]) => fn(order)))
+  results.forEach((r, i) => { if (r.status === 'rejected') console.error(`Notification failed (${jobs[i][0]}):`, r.reason?.message || r.reason) })
+  console.log('Notifications processed for order', order.orderNumber)
 }
 
-module.exports = {
-  sendOrderNotifications
-}
+module.exports = { sendOrderNotifications, ownerText }
