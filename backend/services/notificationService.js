@@ -184,10 +184,24 @@ const sendOwnerWhatsApp = async (order) => {
   if (!res.ok) throw new Error(`CallMeBot responded ${res.status}`)
 }
 
+// Telegram alert to the owner (official Bot API, free, instant setup, see docs/ORDER-ALERTS.md)
+const sendOwnerTelegram = async (order) => {
+  const token = process.env.TELEGRAM_BOT_TOKEN
+  const chatId = process.env.TELEGRAM_CHAT_ID
+  if (!token || !chatId) return
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: ownerText(order), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(15000)
+  })
+  if (!res.ok) throw new Error(`Telegram responded ${res.status}`)
+}
+
 // ================= MAIN FUNCTION =================
 const sendOrderNotifications = async (order) => {
   const jobs = [
-    ['owner email', sendOwnerEmail], ['owner WhatsApp', sendOwnerWhatsApp],
+    ['owner email', sendOwnerEmail], ['owner Telegram', sendOwnerTelegram], ['owner WhatsApp', sendOwnerWhatsApp],
     ['customer email', sendEmail], ['customer WhatsApp', sendWhatsApp]
   ]
   const results = await Promise.allSettled(jobs.map(([, fn]) => fn(order)))

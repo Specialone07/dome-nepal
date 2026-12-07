@@ -12,7 +12,9 @@ Alerts are best-effort: if one fails, the order is still saved and the failure i
 | `EMAIL_PASS` | a Gmail **App Password** (not the normal password) |
 | `ADMIN_NOTIFY_EMAIL` | where owner alerts go |
 | `ADMIN_NOTIFY_WHATSAPP` | owner WhatsApp number, e.g. `98XXXXXXXX` (977 is added automatically) |
-| `CALLMEBOT_APIKEY` | key from CallMeBot (below) |
+| `CALLMEBOT_APIKEY` | key from CallMeBot (below), optional |
+| `TELEGRAM_BOT_TOKEN` | token from @BotFather (below), optional |
+| `TELEGRAM_CHAT_ID` | your Telegram chat id (below), optional |
 | `FRONTEND_URL` | `https://dome-nepal-umber.vercel.app` (used for the admin link) |
 
 Any alert whose variables are missing is skipped silently.
@@ -29,3 +31,9 @@ Any alert whose variables are missing is skipped silently.
 
 CallMeBot is a third-party service: it receives the owner's number and each alert's text (customer name, phone, address).
 If that is a concern, use Twilio / the Meta WhatsApp Cloud API instead.
+
+## Telegram (recommended: instant setup, official API)
+1. In Telegram open **@BotFather**, send `/newbot`, pick a name and a username ending in `bot`. It replies with a token -> `TELEGRAM_BOT_TOKEN`.
+2. Open your new bot and press **Start** (send it any message, e.g. `hi`).
+3. In a browser open `https://api.telegram.org/bot<TOKEN>/getUpdates` (put your token in place of `<TOKEN>`).
+   Find `"chat":{"id":123456789` - that number is `TELEGRAM_CHAT_ID`.
