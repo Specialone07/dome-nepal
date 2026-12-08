@@ -173,13 +173,60 @@ const sendOwnerEmail = async (order) => {
   })
 }
 
-// WhatsApp alert to the owner through CallMeBot (free; the owner activates it once, see docs/ORDER-ALERTS.md)
+// WhatsApp alert to the owner.
+// Preferred: Meta's official WhatsApp Cloud API with an approved "utility" template (see docs/ORDER-ALERTS.md).
+// Fallback: CallMeBot, if only CALLMEBOT_APIKEY is set.
+const ownerWhatsAppNumber = () => {
+  const digits = String(process.env.ADMIN_NOTIFY_WHATSAPP || '').replace(/\D/g, '')
+  return digits.length === 10 ? `977${digits}` : digits
+}
+// Template parameters may not contain new lines, tabs or more than 4 spaces in a row
+const waParam = (v, max = 300) => {
+  const t = String(v ?? '').replace(/[\r\n\t]+/g, ' | ').replace(/ {2,}/g, ' ').trim() || '-'
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t
+}
+
+const sendOwnerWhatsAppCloud = async (order, to) => {
+  const a = order.shippingAddress
+  const items = order.items.map(i => `${i.name} (${i.size}, ${i.color}) x${i.quantity}`).join(', ')
+  const version = process.env.WHATSAPP_API_VERSION || 'v23.0'
+  const res = await fetch(`https://graph.facebook.com/${version}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name: process.env.WHATSAPP_TEMPLATE || 'new_order_alert',
+        language: { code: process.env.WHATSAPP_TEMPLATE_LANG || 'en' },
+        components: [{
+          type: 'body',
+          parameters: [
+            `#${order.orderNumber}`,
+            items,
+            paymentLine(order),
+            `${a.name}, ${a.phone}`,
+            `${a.street}, ${a.city}, ${a.district}`
+          ].map(text => ({ type: 'text', text: waParam(text) }))
+        }]
+      }
+    }),
+    signal: AbortSignal.timeout(15000)
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(`WhatsApp Cloud API ${res.status}: ${body?.error?.message || 'unknown error'}`)
+  }
+}
+
 const sendOwnerWhatsApp = async (order) => {
-  const phone = String(process.env.ADMIN_NOTIFY_WHATSAPP || '').replace(/\D/g, '')
+  const to = ownerWhatsAppNumber()
+  if (!to) return
+  if (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID) return sendOwnerWhatsAppCloud(order, to)
   const apikey = process.env.CALLMEBOT_APIKEY
-  if (!phone || !apikey) return
-  const international = phone.length === 10 ? `977${phone}` : phone
-  const url = `https://api.callmebot.com/whatsapp.php?phone=${international}&apikey=${encodeURIComponent(apikey)}&text=${encodeURIComponent(ownerText(order))}`
+  if (!apikey) return
+  const url = `https://api.callmebot.com/whatsapp.php?phone=${to}&apikey=${encodeURIComponent(apikey)}&text=${encodeURIComponent(ownerText(order))}`
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
   if (!res.ok) throw new Error(`CallMeBot responded ${res.status}`)
 }
