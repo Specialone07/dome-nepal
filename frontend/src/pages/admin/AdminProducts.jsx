@@ -1248,7 +1248,7 @@ function BulkUploadModal({ onClose, onImport }) {
                     field === 'category' ? (
                       <select key={field} value={row[field] || 'tops'} onChange={e => updateRow(i, field, e.target.value)}
                         className="border border-stone-200 rounded px-2 py-1.5 text-xs outline-none focus:border-stone-400">
-                        {['tops', 'bottoms', 'outerwear', 'dresses', 'accessories', 'footwear', 'activewear'].map(c => <option key={c}>{c}</option>)}
+                        {['tops', 'hoodies', 'bottoms', 'outerwear', 'dresses', 'accessories', 'footwear', 'activewear'].map(c => <option key={c}>{c}</option>)}
                       </select>
                     ) : (
                       <input key={field} value={row[field] || ''} onChange={e => updateRow(i, field, e.target.value)}
@@ -1642,7 +1642,7 @@ function ProductFormModal({ product, onClose }) {
               className="w-full border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-stone-800 transition-colors bg-white disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={isSubmitting}
             >
-              {['tops', 'bottoms', 'outerwear', 'dresses', 'accessories', 'footwear', 'activewear'].map(c => (
+              {['tops', 'hoodies', 'bottoms', 'outerwear', 'dresses', 'accessories', 'footwear', 'activewear'].map(c => (
                 <option key={c} value={c} className="capitalize">{c.charAt(0).toUpperCase() + c.slice(1)}</option>
               ))}
             </select>

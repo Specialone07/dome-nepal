@@ -9,6 +9,7 @@ const SHOP_LINKS = [
   ['New Arrivals', '/shop?filter=new'],
   ['Featured', '/shop?filter=featured'],
   ['Tops', '/shop?category=tops'],
+  ['Hoodies', '/shop?category=hoodies'],
   ['Outerwear', '/shop?category=outerwear'],
   ['Bottoms', '/shop?category=bottoms'],
   ['Sale', '/shop?filter=sale'],

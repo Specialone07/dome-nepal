@@ -12,7 +12,7 @@ import ProductHero from '../components/home/ProductHero'
 
 const CATEGORIES = [
   { label: 'Tops', slug: 'tops', desc: 'Refined essentials', img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&q=80' },
-  { label: 'Outerwear', slug: 'outerwear', desc: 'Statement pieces', img: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=800&q=80' },
+  { label: 'Hoodies', slug: 'hoodies', desc: 'Heavyweight fleece', img: 'https://res.cloudinary.com/dddf2zjgt/image/upload/f_auto,q_auto,c_fill,g_north,w_800,h_1000/v1797264590/dome-nepal/classic-hoodie/jm6mynaqpjws4o47uil3.jpg' },
   { label: 'Bottoms', slug: 'bottoms', desc: 'Modern silhouettes', img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80' },
   // { label: 'Accessories', slug: 'accessories', desc: 'Finishing touches', img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80' },
 ]
