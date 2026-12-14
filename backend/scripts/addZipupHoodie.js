@@ -118,7 +118,7 @@ const filesFor = (folder) => {
     shortDescription: 'Full-zip hoodie in Black, Navy and Bottle Green. Sizes XL and XXL.',
     price,
     comparePrice,
-    category: 'outerwear',
+    category: 'hoodies',
     gender: 'unisex',
     tags: ['zipup hoodie', 'zip hoodie', 'hoodie', 'zipup'],
     images,

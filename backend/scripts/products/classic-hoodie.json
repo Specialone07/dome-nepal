@@ -1,0 +1,28 @@
+{
+  "name": "Classic Hoodie",
+  "description": "Heavyweight fleece pullover hoodie with a relaxed drop-shoulder fit, lined hood and front kangaroo pocket. Designed in Kathmandu and proudly Nepali-made. Available in Maroon, Black and Grey, in sizes XL and XXL.",
+  "shortDescription": "Heavyweight fleece pullover hoodie in Maroon, Black and Grey. Sizes XL and XXL.",
+  "price": 1950,
+  "comparePrice": 0,
+  "category": "hoodies",
+  "gender": "unisex",
+  "tags": ["hoodie", "classic hoodie", "pullover hoodie", "fleece hoodie", "winter"],
+  "photosDir": "product-photos/hoodie",
+  "sizes": ["XL", "XXL"],
+  "stock": 10,
+  "colours": [
+    { "name": "Maroon", "folder": "maroon", "hex": "#6b1d2a", "code": "MRN" },
+    { "name": "Black", "folder": "black", "hex": "#1a1a1a", "code": "BLK" },
+    { "name": "Grey", "folder": "grey", "hex": "#c9c9c7", "code": "GRY" }
+  ],
+  "sizeChart": {
+    "enabled": true,
+    "unit": "in",
+    "preset": "hoodie",
+    "measurements": [],
+    "rows": [],
+    "note": "XL: recommended up to 5'7\" and around 75 kg\nXXL: recommended 5'7\" to 6'0\" and up to 90 kg"
+  },
+  "isFeatured": true,
+  "newArrival": true
+}

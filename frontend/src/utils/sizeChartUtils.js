@@ -16,7 +16,7 @@ export const SIZE_CHART_PRESETS = {
   bottoms:  { label: 'Bottoms',  measurements: m('Waist', 'Hip', 'Inseam', 'Length') },
 };
 
-const PRESET_BY_CATEGORY = { tops: 'tops', outerwear: 'jacket', activewear: 'tops', bottoms: 'trousers', dresses: 'dresses', footwear: 'footwear' };
+const PRESET_BY_CATEGORY = { tops: 'tops', hoodies: 'hoodie', outerwear: 'jacket', activewear: 'tops', bottoms: 'trousers', dresses: 'dresses', footwear: 'footwear' };
 
 // Picks the right chart type from the product name/category, e.g. "Zip Hoodie" -> hoodie.
 export function guessPreset(name, category) {

@@ -58,6 +58,7 @@ export const ORDER_STATUSES = {
 
 export const CATEGORIES = [
   { value: 'tops',       label: 'Tops',       emoji: '👕' },
+  { value: 'hoodies',    label: 'Hoodies',    emoji: '🧥' },
   { value: 'bottoms',    label: 'Bottoms',    emoji: '👖' },
   { value: 'outerwear',  label: 'Outerwear',  emoji: '🧥' },
   { value: 'dresses',    label: 'Dresses',    emoji: '👗' },
